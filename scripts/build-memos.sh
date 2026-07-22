@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds every Markdown memo in memos/ into a PDF and a DOCX under output/.
+# Builds every Markdown memo in memos/ into a PDF under output/.
 #
 # Each memo must have YAML front matter with at least:
 #   to:, from:, subject:
@@ -11,8 +11,6 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC_DIR="$REPO_ROOT/memos"
 OUT_DIR="$REPO_ROOT/output"
 LATEX_TEMPLATE="$REPO_ROOT/templates/memo.latex"
-REFERENCE_DOCX="$REPO_ROOT/templates/memo-reference.docx"
-DOCX_FILTER="$REPO_ROOT/scripts/memo-header.lua"
 TODAY="$(date '+%B %-d, %Y')"
 
 # Extracts the YAML front matter block (between the first two '---' lines).
@@ -57,14 +55,6 @@ for f in "${files[@]}"; do
     --metadata date="$TODAY" \
     -o "$OUT_DIR/$base.pdf"
   echo "  -> $OUT_DIR/$base.pdf"
-
-  pandoc "$f" \
-    --from markdown \
-    --lua-filter "$DOCX_FILTER" \
-    --reference-doc "$REFERENCE_DOCX" \
-    --metadata date="$TODAY" \
-    -o "$OUT_DIR/$base.docx"
-  echo "  -> $OUT_DIR/$base.docx"
 done
 
 exit "$overall_status"
